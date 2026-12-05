@@ -1,0 +1,21 @@
+# environment
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+
+# data (never commit raw data)
+data/raw/
+data/processed/
+*.nii
+*.nii.gz
+*.zip
+
+# models and experiment outputs
+*.pt
+*.pth
+*.ckpt
+mlruns/
+checkpoints/
