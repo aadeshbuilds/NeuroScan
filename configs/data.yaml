@@ -1,0 +1,7 @@
+raw_zip: data/raw/ASNR-MICCAI-BraTS2023-GLI-Challenge-TrainingData.zip
+splits_csv: data/splits/splits_seed42.csv
+seed: 42
+fractions:
+  train: 0.70
+  val: 0.15
+  test: 0.15
