@@ -1,0 +1,15 @@
+{
+  "experiment": "smoke_2d",
+  "git_commit": "5392bf65b6636eb156b5b99196f265e89025b70a",
+  "seed": 42,
+  "device": "mps",
+  "torch": "2.15.0",
+  "parameters": 1942772,
+  "train_cases": 120,
+  "train_slices": 7719,
+  "val_cases": 10,
+  "epochs": 2,
+  "best_epoch": 2,
+  "best_val_dice_mean": 0.8916730670650463,
+  "total_minutes": 3.54
+}
