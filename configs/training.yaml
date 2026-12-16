@@ -1,0 +1,21 @@
+experiment: baseline_2d_unet
+seed: 42
+device: auto            # auto = MPS if available, else CPU
+data:
+  processed_dir: data/processed
+  index_csv: data/processed/index.csv
+  train_split: train
+  val_split: val
+  train_slices: all     # all | tumour
+model:
+  base: 16
+  depth: 4
+loss:
+  ce_weight: 1.0
+  dice_weight: 1.0
+optim:
+  lr: 0.001
+  batch_size: 16
+epochs: 15
+val_limit: null         # null = all validation patients
+out_dir: experiments
