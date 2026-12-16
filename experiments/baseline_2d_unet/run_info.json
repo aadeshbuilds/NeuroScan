@@ -1,0 +1,15 @@
+{
+  "experiment": "baseline_2d_unet",
+  "git_commit": "35adc13afc5bcdc249d557743c93537c7e4fb008",
+  "seed": 42,
+  "device": "mps",
+  "torch": "2.15.0",
+  "parameters": 1942772,
+  "train_cases": 120,
+  "train_slices": 17312,
+  "val_cases": 30,
+  "epochs": 15,
+  "best_epoch": 3,
+  "best_val_dice_mean": 0.8167351197337567,
+  "total_minutes": 67.82
+}

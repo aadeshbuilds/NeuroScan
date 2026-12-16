@@ -46,6 +46,7 @@ def train(cfg, root):
     if out.exists() and any(out.iterdir()):
         raise FileExistsError(f"{out} already has files. Pick a new experiment name.")
     out.mkdir(parents=True, exist_ok=True)
+    git_at_start = _git_commit(root)   # recorded at the START of the run
     (out / "config.yaml").write_text(yaml.safe_dump(cfg, sort_keys=False))
 
     d = cfg["data"]
@@ -98,7 +99,7 @@ def train(cfg, root):
             torch.save(model.state_dict(), out / "best.pt")
             df.to_csv(out / "best_val_per_patient.csv", index=False)
 
-    info = {"experiment": cfg["experiment"], "git_commit": _git_commit(root), "seed": cfg["seed"],
+    info = {"experiment": cfg["experiment"], "git_commit": git_at_start, "seed": cfg["seed"],
             "device": str(device), "torch": torch.__version__, "parameters": n_params,
             "train_cases": len(train_ds.cases), "train_slices": len(train_ds),
             "val_cases": n_val_cases, "epochs": cfg["epochs"], "best_epoch": best_epoch,

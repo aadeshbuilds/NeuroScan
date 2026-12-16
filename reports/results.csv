@@ -1,0 +1,4 @@
+experiment,model,train_patients,val_patients,selected_epoch,WT_mean,TC_mean,ET_mean,WT_median,TC_median,ET_median,minutes,notes
+untrained_floor,UNet2D base16 random init,0,30,,0.058,0.025,0.011,0.062,0.024,0.010,,seed 0; 2 val patients have no ET in truth
+smoke_2d,UNet2D base16,120,30,2,0.862,0.763,0.738,0.937,0.885,0.861,3.54,engineering check: 2 epochs tumour-only training; run validated on 10 patients; numbers here re-evaluated on all 30
+baseline_2d_unet,UNet2D base16,120,30,3,0.867,0.822,0.761,0.937,0.923,0.895,67.82,15 epochs all slices; selected epoch 3; last epoch 15 WT 0.866 TC 0.794 ET 0.750
