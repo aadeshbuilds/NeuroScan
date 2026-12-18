@@ -31,7 +31,7 @@ def predict_volume(model, image, device, canvas=CANVAS, batch_size=16):
 
 
 def evaluate_split(model, processed_dir, index_csv, split, device,
-                   batch_size=16, canvas=CANVAS, limit=None):
+                   batch_size=16, canvas=CANVAS, limit=None, predict_fn=None):
     """One row per case: dice_WT/TC/ET plus gt_empty_* flags."""
     processed_dir = Path(processed_dir)
     idx = pd.read_csv(index_csv, dtype={"case_id": str, "split": str})
@@ -44,7 +44,10 @@ def evaluate_split(model, processed_dir, index_csv, split, device,
     for cid in cases:
         image = np.load(processed_dir / f"{cid}_image.npy", mmap_mode="r")
         seg = np.load(processed_dir / f"{cid}_seg.npy")
-        pred = predict_volume(model, image, device, canvas, batch_size)
+        if predict_fn is None:
+            pred = predict_volume(model, image, device, canvas, batch_size)
+        else:
+            pred = predict_fn(model, image, device)
         if pred.shape != seg.shape:
             raise ValueError(f"{cid}: predicted {pred.shape} but truth is {seg.shape}")
         m = case_metrics(pred, seg)
