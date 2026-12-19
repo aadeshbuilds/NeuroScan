@@ -1,0 +1,19 @@
+{
+  "experiment": "smoke_3d",
+  "git_commit": "0693a3ee716ec6a9bda2a72f240026b6e7879c70",
+  "seed": 42,
+  "device": "mps",
+  "torch": "2.15.0",
+  "parameters": 5647732,
+  "patch": 64,
+  "eval_patch": 64,
+  "eval_stride": 32,
+  "batch_size": 2,
+  "train_cases": 120,
+  "val_cases": 5,
+  "steps": 300,
+  "val_every": 150,
+  "best_step": 300,
+  "best_val_dice_mean": 0.8046635891986038,
+  "total_minutes": 3.75
+}
