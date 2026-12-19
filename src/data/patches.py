@@ -21,9 +21,11 @@ class PatchDataset(Dataset):
     """Random 3D patches from the cached volumes.
     Item: image (4, P, P, P) float32, seg (P, P, P) int64, case_id, start (z0, y0, x0), forced_fg.
     A fraction fg_prob of the patches is centred on a random tumour voxel; the rest are placed uniformly.
-    Index i maps to case i % n_cases, the patch location comes from a seeded RNG."""
+    Index i maps to case i % n_cases, the patch location comes from a seeded RNG.
+    cache=True loads every volume of the split into RAM once (patches are then cut from memory)."""
 
-    def __init__(self, processed_dir, index_csv, split, patch=96, fg_prob=0.5, patches_per_case=1, seed=0):
+    def __init__(self, processed_dir, index_csv, split, patch=96, fg_prob=0.5, patches_per_case=1, seed=0,
+                 cache=False):
         if patch <= 0 or patches_per_case <= 0:
             raise ValueError("patch and patches_per_case must be positive")
         if not 0.0 <= fg_prob <= 1.0:
@@ -37,6 +39,10 @@ class PatchDataset(Dataset):
         if not self.cases:
             raise ValueError(f"no cases for split '{split}'")
         self.rng = np.random.default_rng(seed)
+        self._cache = None
+        if cache:
+            self._cache = {cid: (np.load(self.dir / f"{cid}_image.npy"), np.load(self.dir / f"{cid}_seg.npy"))
+                           for cid in self.cases}
 
     def __len__(self):
         return len(self.cases) * self.patches_per_case
@@ -60,8 +66,11 @@ class PatchDataset(Dataset):
 
     def __getitem__(self, i):
         cid = self.cases[i % len(self.cases)]
-        seg = np.load(self.dir / f"{cid}_seg.npy")                           # (D, H, W) uint8, small
-        img = np.load(self.dir / f"{cid}_image.npy", mmap_mode="r")          # (4, D, H, W), read only the patch
+        if self._cache is not None:
+            img, seg = self._cache[cid]
+        else:
+            seg = np.load(self.dir / f"{cid}_seg.npy")                       # (D, H, W) uint8, small
+            img = np.load(self.dir / f"{cid}_image.npy", mmap_mode="r")      # (4, D, H, W), read only the patch
         force_fg = bool(self.rng.random() < self.fg_prob)
         start = self._start(seg.shape, seg, force_fg)
         sl = tuple(slice(s, min(s + self.patch, n)) for s, n in zip(start, seg.shape))

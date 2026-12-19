@@ -34,6 +34,9 @@ def train3d(cfg, root):
 
     set_seed(cfg["seed"])
     device = get_device() if cfg.get("device", "auto") == "auto" else torch.device(cfg["device"])
+    amp = bool(cfg["optim"].get("amp", False))
+    if amp and device.type != "cuda":
+        raise ValueError(f"optim.amp needs a CUDA device, but the device is {device}")
 
     out = root / cfg["out_dir"] / cfg["experiment"]
     if out.exists() and any(out.iterdir()):
@@ -45,8 +48,11 @@ def train3d(cfg, root):
     d = cfg["data"]
     proc, idx_csv = root / d["processed_dir"], root / d["index_csv"]
     patch = int(cfg["patch"]["size"])
+    cache = bool(cfg["patch"].get("cache", False))
+    t_load = time.time()
     train_ds = PatchDataset(proc, idx_csv, d["train_split"], patch=patch, fg_prob=cfg["patch"]["fg_prob"],
-                            patches_per_case=cfg["patch"]["patches_per_case"], seed=cfg["seed"])
+                            patches_per_case=cfg["patch"]["patches_per_case"], seed=cfg["seed"], cache=cache)
+    load_s = time.time() - t_load
     gen = torch.Generator().manual_seed(cfg["seed"])
     loader = DataLoader(train_ds, batch_size=cfg["optim"]["batch_size"], shuffle=True,
                         generator=gen, num_workers=0)
@@ -62,8 +68,11 @@ def train3d(cfg, root):
     n_params = sum(p.numel() for p in model.parameters())
     criterion = DiceCELoss(cfg["loss"]["ce_weight"], cfg["loss"]["dice_weight"])
     optimizer = torch.optim.Adam(model.parameters(), lr=cfg["optim"]["lr"])
-    print(f"[{cfg['experiment']}] device={device} params={n_params:,} patch={patch} eval window={eval_patch}/"
-          f"{eval_stride} train cases={len(train_ds.cases)} steps={steps} validate every {val_every}")
+    scaler = torch.amp.GradScaler("cuda", enabled=amp)
+    amp_device = "cuda" if amp else None
+    print(f"[{cfg['experiment']}] device={device} amp={amp} ram_cache={cache} (loaded in {load_s:.0f}s) "
+          f"params={n_params:,} patch={patch} eval window={eval_patch}/{eval_stride} "
+          f"train cases={len(train_ds.cases)} steps={steps} validate every {val_every}")
 
     rows, losses = [], []
     best_val, best_step, n_val_cases = -np.inf, None, None
@@ -71,7 +80,8 @@ def train3d(cfg, root):
     t_run = t_train = time.time()
     for step in range(1, steps + 1):
         b = next(batches)
-        loss = train_step(model, b["image"].to(device), b["seg"].to(device), criterion, optimizer)
+        loss = train_step(model, b["image"].to(device), b["seg"].to(device), criterion, optimizer,
+                          scaler=scaler, amp_device=amp_device)
         if not np.isfinite(loss):
             raise RuntimeError(f"non-finite loss at step {step}")
         losses.append(loss)
@@ -107,8 +117,8 @@ def train3d(cfg, root):
         bar.close()
 
     info = {"experiment": cfg["experiment"], "git_commit": git_at_start, "seed": cfg["seed"],
-            "device": str(device), "torch": torch.__version__, "parameters": n_params,
-            "patch": patch, "eval_patch": eval_patch, "eval_stride": eval_stride,
+            "device": str(device), "amp": amp, "ram_cache": cache, "torch": torch.__version__,
+            "parameters": n_params, "patch": patch, "eval_patch": eval_patch, "eval_stride": eval_stride,
             "batch_size": cfg["optim"]["batch_size"], "train_cases": len(train_ds.cases),
             "val_cases": n_val_cases, "steps": steps, "val_every": val_every,
             "best_step": best_step, "best_val_dice_mean": best_val,

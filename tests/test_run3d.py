@@ -76,3 +76,20 @@ def test_invalid_schedule_raises_before_creating_anything(tmp_path):
     with pytest.raises(ValueError):
         train3d(cfg(steps=5, val_every=0), tmp_path)
     assert not (tmp_path / "experiments").exists()
+
+
+def test_amp_on_cpu_raises_before_creating_anything(tmp_path):
+    make_data(tmp_path)
+    c = cfg()
+    c["optim"]["amp"] = True
+    with pytest.raises(ValueError):
+        train3d(c, tmp_path)
+    assert not (tmp_path / "experiments").exists()
+
+
+def test_run_with_ram_cache(tmp_path):
+    make_data(tmp_path)
+    c = cfg(steps=3, val_every=3)
+    c["patch"]["cache"] = True
+    info = train3d(c, tmp_path)
+    assert info["best_step"] == 3 and info["ram_cache"] is True and info["amp"] is False

@@ -16,6 +16,8 @@ p.add_argument("--patch", type=int)
 p.add_argument("--batch-size", type=int)
 p.add_argument("--val-limit", type=int)
 p.add_argument("--device")
+p.add_argument("--amp", action="store_true", help="fp16 autocast (CUDA only)")
+p.add_argument("--cache", action="store_true", help="load all train volumes into RAM")
 a = p.parse_args()
 
 cfg = yaml.safe_load(open(ROOT / a.config))
@@ -26,4 +28,6 @@ if a.patch: cfg["patch"]["size"] = a.patch
 if a.batch_size: cfg["optim"]["batch_size"] = a.batch_size
 if a.val_limit: cfg["val_limit"] = a.val_limit
 if a.device: cfg["device"] = a.device
+if a.amp: cfg["optim"]["amp"] = True
+if a.cache: cfg["patch"]["cache"] = True
 train3d(cfg, ROOT)

@@ -126,3 +126,14 @@ def test_pad_to_cube_rejects_oversize_and_pads_centred():
     out = pad_to_cube(np.ones((1, 3, 4, 5), dtype=np.float32), 8)
     assert out.shape == (1, 8, 8, 8) and out.sum() == 60
     assert np.all(out[:, 2:5, 2:6, 1:6] == 1)
+
+
+def test_ram_cache_gives_identical_patches(tmp_path):
+    csv = make_processed(tmp_path, SPECS)
+    a = PatchDataset(tmp_path, csv, "train", patch=8, fg_prob=0.5, seed=5, patches_per_case=3)
+    b = PatchDataset(tmp_path, csv, "train", patch=8, fg_prob=0.5, seed=5, patches_per_case=3, cache=True)
+    for i in range(len(a)):
+        sa, sb = a[i], b[i]
+        assert np.array_equal(sa["image"].numpy(), sb["image"].numpy())
+        assert np.array_equal(sa["seg"].numpy(), sb["seg"].numpy())
+        assert sa["start"].tolist() == sb["start"].tolist()
