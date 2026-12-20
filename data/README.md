@@ -3,9 +3,9 @@
 Raw data is NOT committed to git (see .gitignore). Download it yourself and put it in data/raw/.
 
 ## Primary dataset (v1): BraTS 2023 adult glioma, pre-treatment
-- Source: BraTS 2023 Challenge on Synapse, Data/BraTS-GLI (synapse.org/brats2023). Needs a free Synapse account and data access.
-- File: ASNR-MICCAI-BraTS2023-GLI-Challenge-TrainingData.zip (about 12 GB)
-- md5 of our copy: 1abc1e06776230cc440977e4472dd5e1 (matches the md5 on the Synapse page)
+- Source: BraTS 2023 Challenge on Synapse, Data/BraTS-GLI (synapse.org/brats2023; project syn51156910, folder syn51514105). Needs a free Synapse account and data access.
+- File: ASNR-MICCAI-BraTS2023-GLI-Challenge-TrainingData.zip (syn51514132, 13.17 GB)
+- md5 of our copy: 1abc1e06776230cc440977e4472dd5e1 (Synapse reports the same md5 for syn51514132)
 - Verified from the zip listing: 1251 cases, each with 5 files (seg, t1n, t1c, t2w, t2f); 1133 unique 5-digit patient IDs (suffix 000 x1133, suffix 001 x118)
 - Modality names: t1n = T1, t1c = T1ce, t2w = T2, t2f = FLAIR. Channel order used in this project: [t1n, t1c, t2w, t2f]. Always look files up by suffix, never by position.
 - SPLITS MUST BE GROUPED BY THE 5-DIGIT PATIENT ID, not by case folder (118 patients have a second case).
