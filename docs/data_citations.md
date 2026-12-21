@@ -14,8 +14,13 @@ Dataset used in v1: BraTS 2023 adult glioma (BraTS-GLI) training data, Synapse p
 ## Listed for any dataset and/or the MedPerf client
 [6] A. Karargyris, R. Umeton, M.J. Sheller, A. Aristizabal, J. George, A. Wuest, S. Pati, et al., "Federated benchmarking of medical artificial intelligence with MedPerf", Nature Machine Intelligence 5:799-810 (2023). DOI: 10.1038/s42256-023-00652-2
 
-## Acknowledgement sentence given on the page (written for challenge participants; included here to be safe)
+## Attribution statement (required by the post-challenge terms for research publications)
 "Data used in this publication were obtained as part of the Brain Tumor Segmentation (BraTS) Challenge project through Synapse ID (syn51156910)."
 
 ## Note
 This is a research and educational prototype, not a diagnostic tool.
+
+## License and permitted use
+The BraTS 2023 data is under CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/): attribution required, non-commercial use only
+(Post-Challenge Terms and Conditions, syn51156910/wiki/627000). This project is a research and education prototype.
+Models trained on this data are treated as non-commercial too.
