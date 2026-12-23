@@ -3,3 +3,6 @@ untrained_floor,UNet2D base16 random init,0,30,,0.058,0.025,0.011,0.062,0.024,0.
 smoke_2d,UNet2D base16,120,30,2,0.862,0.763,0.738,0.937,0.885,0.861,3.54,engineering check: 2 epochs tumour-only training; run validated on 10 patients; numbers here re-evaluated on all 30
 baseline_2d_unet,UNet2D base16,120,30,3,0.867,0.822,0.761,0.937,0.923,0.895,67.82,15 epochs all slices; selected epoch 3; last epoch 15 WT 0.866 TC 0.794 ET 0.750
 untrained_floor_3d,UNet3D base16 random init,0,30,,0.053,0.017,0.008,0.053,0.014,0.007,,seed 0; sliding window 96 stride 48; 2 val patients have no ET in truth
+cmp_fp16_2k,UNet3D base16 fp16 autocast,120,30,step2000,0.851,0.783,0.744,,,,11.83,2000 steps 96^3 batch 2 seed 42; run files lost with the session so numbers come from the console
+cmp_fp32_2k_runA,UNet3D base16 fp32,120,30,step2000,0.864,0.794,0.739,,,,34.36,same settings as the fp16 row
+cmp_fp32_2k_runB,UNet3D base16 fp32,120,30,step2000,0.873,0.805,0.746,,,,33.0,identical repeat of runA; differs only by GPU nondeterminism
