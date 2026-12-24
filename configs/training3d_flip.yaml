@@ -1,0 +1,32 @@
+experiment: baseline_3d_unet
+seed: 42
+device: auto            # auto = CUDA if available, else MPS, else CPU
+data:
+  processed_dir: data/processed
+  index_csv: data/processed/index.csv
+  train_split: train
+  val_split: val
+patch:
+  size: 96
+  fg_prob: 0.5
+  patches_per_case: 4
+  cache: false          # true = load all train volumes into RAM first (about 8 GB for 120 patients)
+  flip: true            # random flips on all 3 axes, training patches only
+model:
+  base: 16
+  depth: 4
+loss:
+  ce_weight: 1.0
+  dice_weight: 1.0
+optim:
+  lr: 0.001
+  batch_size: 2
+  amp: false            # true = fp16 autocast, CUDA only
+steps: 10000
+val_every: 500
+val_limit: null         # null = all validation patients
+eval:
+  patch: null           # null = same as the training patch
+  stride: null          # null = patch // 2
+  batch_size: 2
+out_dir: experiments

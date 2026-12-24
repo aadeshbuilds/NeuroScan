@@ -51,7 +51,8 @@ def train3d(cfg, root):
     cache = bool(cfg["patch"].get("cache", False))
     t_load = time.time()
     train_ds = PatchDataset(proc, idx_csv, d["train_split"], patch=patch, fg_prob=cfg["patch"]["fg_prob"],
-                            patches_per_case=cfg["patch"]["patches_per_case"], seed=cfg["seed"], cache=cache)
+                            patches_per_case=cfg["patch"]["patches_per_case"], seed=cfg["seed"], cache=cache,
+                            flip=bool(cfg["patch"].get("flip", False)))
     load_s = time.time() - t_load
     gen = torch.Generator().manual_seed(cfg["seed"])
     loader = DataLoader(train_ds, batch_size=cfg["optim"]["batch_size"], shuffle=True,

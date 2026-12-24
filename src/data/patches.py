@@ -25,7 +25,7 @@ class PatchDataset(Dataset):
     cache=True loads every volume of the split into RAM once (patches are then cut from memory)."""
 
     def __init__(self, processed_dir, index_csv, split, patch=96, fg_prob=0.5, patches_per_case=1, seed=0,
-                 cache=False):
+                 cache=False, flip=False):
         if patch <= 0 or patches_per_case <= 0:
             raise ValueError("patch and patches_per_case must be positive")
         if not 0.0 <= fg_prob <= 1.0:
@@ -39,6 +39,8 @@ class PatchDataset(Dataset):
         if not self.cases:
             raise ValueError(f"no cases for split '{split}'")
         self.rng = np.random.default_rng(seed)
+        self.flip = flip
+        self.flip_rng = np.random.default_rng([seed, 1])   # separate: patch locations stay unchanged
         self._cache = None
         if cache:
             self._cache = {cid: (np.load(self.dir / f"{cid}_image.npy"), np.load(self.dir / f"{cid}_seg.npy"))
@@ -76,6 +78,11 @@ class PatchDataset(Dataset):
         sl = tuple(slice(s, min(s + self.patch, n)) for s, n in zip(start, seg.shape))
         x = pad_to_cube(np.array(img[(slice(None),) + sl]), self.patch)
         y = pad_to_cube(seg[sl], self.patch)
+        if self.flip:
+            axes = [ax for ax in range(3) if self.flip_rng.random() < 0.5]
+            if axes:                                   # image has a leading channel axis
+                x = np.flip(x, [ax + 1 for ax in axes])
+                y = np.ascontiguousarray(np.flip(y, axes))
         return {"image": torch.from_numpy(np.ascontiguousarray(x, dtype=np.float32)),
                 "seg": torch.from_numpy(y.astype(np.int64)),
                 "case_id": cid,
