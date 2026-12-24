@@ -6,3 +6,4 @@ untrained_floor_3d,UNet3D base16 random init,0,30,,0.053,0.017,0.008,0.053,0.014
 cmp_fp16_2k,UNet3D base16 fp16 autocast,120,30,step2000,0.851,0.783,0.744,,,,11.83,2000 steps 96^3 batch 2 seed 42; run files lost with the session so numbers come from the console
 cmp_fp32_2k_runA,UNet3D base16 fp32,120,30,step2000,0.864,0.794,0.739,,,,34.36,same settings as the fp16 row
 cmp_fp32_2k_runB,UNet3D base16 fp32,120,30,step2000,0.873,0.805,0.746,,,,33.0,identical repeat of runA; differs only by GPU nondeterminism
+baseline_3d_unet,UNet3D base16 fp16,120,30,step9000,0.882,0.841,0.777,0.935,0.921,0.903,45.6,10000 steps 96^3 batch 2 seed 42; step 10000 val mean 0.832
