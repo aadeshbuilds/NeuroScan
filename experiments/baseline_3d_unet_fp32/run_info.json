@@ -1,0 +1,21 @@
+{
+  "experiment": "baseline_3d_unet_fp32",
+  "git_commit": "d80ae799214acc711d7e923e6cbb0a685b3c6dd1",
+  "seed": 42,
+  "device": "cuda",
+  "amp": false,
+  "ram_cache": true,
+  "torch": "2.11.0+cu130",
+  "parameters": 5647732,
+  "patch": 96,
+  "eval_patch": 96,
+  "eval_stride": 48,
+  "batch_size": 2,
+  "train_cases": 120,
+  "val_cases": 30,
+  "steps": 10000,
+  "val_every": 1000,
+  "best_step": 10000,
+  "best_val_dice_mean": 0.8287317669473637,
+  "total_minutes": 159.21
+}
