@@ -1,0 +1,21 @@
+{
+  "experiment": "baseline_3d_unet_flip",
+  "git_commit": "f2f665848b414c317f5b769a40ddb8b51276f1da",
+  "seed": 42,
+  "device": "cuda",
+  "amp": true,
+  "ram_cache": true,
+  "torch": "2.11.0+cu130",
+  "parameters": 5647732,
+  "patch": 96,
+  "eval_patch": 96,
+  "eval_stride": 48,
+  "batch_size": 2,
+  "train_cases": 120,
+  "val_cases": 30,
+  "steps": 10000,
+  "val_every": 1000,
+  "best_step": 6000,
+  "best_val_dice_mean": 0.8183591205024182,
+  "total_minutes": 45.27
+}
