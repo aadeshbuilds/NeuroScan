@@ -1,0 +1,21 @@
+{
+  "experiment": "dropout_seed42",
+  "git_commit": "ea890742c2b156bc81f5b3c2a54c259f7c708d22",
+  "seed": 42,
+  "device": "cuda",
+  "amp": true,
+  "ram_cache": true,
+  "torch": "2.11.0+cu130",
+  "parameters": 5647732,
+  "patch": 96,
+  "eval_patch": 96,
+  "eval_stride": 48,
+  "batch_size": 2,
+  "train_cases": 120,
+  "val_cases": 30,
+  "steps": 10000,
+  "val_every": 1000,
+  "best_step": 10000,
+  "best_val_dice_mean": 0.8324077849497517,
+  "total_minutes": 44.65
+}

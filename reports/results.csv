@@ -17,3 +17,6 @@ loss_ce_seed44,UNet3D base16 fp16,120,30,step9000,0.894,0.841,0.753,0.94,0.91,0.
 loss_dice_seed42,UNet3D base16 fp16,120,30,step9000,0.872,0.841,0.77,0.932,0.936,0.902,44.7,loss comparison: dice seed 42
 loss_dice_seed43,UNet3D base16 fp16,120,30,step8000,0.875,0.836,0.753,0.945,0.929,0.898,45.2,loss comparison: dice seed 43
 loss_dice_seed44,UNet3D base16 fp16,120,30,step9000,0.873,0.834,0.767,0.931,0.897,0.894,44.8,loss comparison: dice seed 44
+dropout_seed42,UNet3D base16 fp16 dropout0.2,120,30,step10000,0.881,0.841,0.775,0.935,0.932,0.895,44.6,dropout 0.2 deepest layers; seed 42
+dropout_seed43,UNet3D base16 fp16 dropout0.2,120,30,step10000,0.886,0.837,0.777,0.944,0.922,0.903,44.5,dropout 0.2 deepest layers; seed 43
+dropout_seed44,UNet3D base16 fp16 dropout0.2,120,30,step10000,0.888,0.843,0.774,0.943,0.921,0.892,44.4,dropout 0.2 deepest layers; seed 44
