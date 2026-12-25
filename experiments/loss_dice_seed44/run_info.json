@@ -1,0 +1,21 @@
+{
+  "experiment": "loss_dice_seed44",
+  "git_commit": "b185d21ee2ff240479c4c64cc24b6102bd2f2364",
+  "seed": 44,
+  "device": "cuda",
+  "amp": true,
+  "ram_cache": true,
+  "torch": "2.11.0+cu130",
+  "parameters": 5647732,
+  "patch": 96,
+  "eval_patch": 96,
+  "eval_stride": 48,
+  "batch_size": 2,
+  "train_cases": 120,
+  "val_cases": 30,
+  "steps": 10000,
+  "val_every": 1000,
+  "best_step": 9000,
+  "best_val_dice_mean": 0.8246456640350784,
+  "total_minutes": 44.78
+}
