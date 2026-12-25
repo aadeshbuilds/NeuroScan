@@ -65,7 +65,8 @@ def train3d(cfg, root):
     predict = partial(sliding_window_predict, patch=eval_patch, stride=eval_stride,
                       batch_size=ev.get("batch_size", 2))
 
-    model = UNet3D(base=cfg["model"]["base"], depth=cfg["model"]["depth"], norm="instance").to(device)
+    model = UNet3D(base=cfg["model"]["base"], depth=cfg["model"]["depth"], norm="instance",
+                   dropout=float(cfg["model"].get("dropout", 0.0))).to(device)
     n_params = sum(p.numel() for p in model.parameters())
     criterion = DiceCELoss(cfg["loss"]["ce_weight"], cfg["loss"]["dice_weight"])
     optimizer = torch.optim.Adam(model.parameters(), lr=cfg["optim"]["lr"])

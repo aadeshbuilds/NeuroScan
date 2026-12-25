@@ -32,9 +32,10 @@ class UNet3D(nn.Module):
     """x: (N, in_channels, D, H, W) -> logits (N, num_classes, D, H, W).
     D, H and W must each be divisible by 2**depth."""
 
-    def __init__(self, in_channels=4, num_classes=4, base=16, depth=4, norm="instance"):
+    def __init__(self, in_channels=4, num_classes=4, base=16, depth=4, norm="instance", dropout=0.0):
         super().__init__()
         self.depth = depth
+        self.drop = nn.Dropout3d(dropout)   # no weights, so old checkpoints still load
         chans = [base * 2 ** i for i in range(depth + 1)]
 
         self.encoders = nn.ModuleList()
@@ -61,9 +62,11 @@ class UNet3D(nn.Module):
             x = enc(x)
             skips.append(x)
             x = self.pool(x)
-        x = self.bottleneck(x)
-        for up, dec, skip in zip(self.ups, self.decoders, reversed(skips)):
+        x = self.drop(self.bottleneck(x))
+        for i, (up, dec, skip) in enumerate(zip(self.ups, self.decoders, reversed(skips))):
             x = up(x)
             x = torch.cat([skip, x], dim=1)
             x = dec(x)
+            if i < 2:                       # deepest two decoder stages only
+                x = self.drop(x)
         return self.head(x)
