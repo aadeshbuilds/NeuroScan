@@ -14,6 +14,10 @@ from src.models.unet3d import UNet3D
 from src.training.trainer import get_device
 
 T, P, STRIDE, DROP = 10, 96, 48, 0.2
+SINGLE = "--single" in sys.argv                 # one normal pass, dropout off
+if SINGLE:
+    T = 1
+OUT = "reports/single_pass_val.csv" if SINGLE else "reports/mc_dropout_val.csv"
 
 class AlwaysDropout(nn.Module):
     """Channel dropout that stays on in eval mode. x: (N, C, D, H, W)."""
@@ -56,7 +60,8 @@ device = get_device()
 model = UNet3D(base=16, depth=4, norm="instance").to(device)
 model.load_state_dict(torch.load(ROOT / "experiments/dropout_seed42/best.pt",
                                  map_location=device, weights_only=True))
-model.drop = AlwaysDropout()
+if not SINGLE:
+    model.drop = AlwaysDropout()
 model.eval()
 
 idx = pd.read_csv(ROOT / "data/processed/index.csv", dtype=str)
@@ -82,7 +87,7 @@ for cid in idx.loc[idx["split"] == "val", "case_id"]:
     })
     print(f"{len(rows):>2}/30 {cid}  dice {rows[-1]['dice_mean']:.3f}  "
           f"unc {rows[-1]['uncertainty']:.3f}  auroc {rows[-1]['error_auroc']:.3f}", flush=True)
-    pd.DataFrame(rows).to_csv(ROOT / "reports/mc_dropout_val.csv", index=False)
+    pd.DataFrame(rows).to_csv(ROOT / OUT, index=False)
 
 df = pd.DataFrame(rows)
 print("\nmeans:", df[["dice_mean", "entropy_wrong", "entropy_right", "error_auroc"]].mean().round(3).to_dict())
