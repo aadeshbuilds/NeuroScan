@@ -19,6 +19,21 @@ analysis and uncertainty maps. PyTorch, BraTS 2023 pre-treatment data.
 - Regions scored: whole tumour (WT), tumour core (TC), enhancing tumour (ET)
 - Streamlit demo: slice viewer, uncertainty map, 3D view, NIfTI upload
 
+## Test set results
+170 held-out patients. The three dropout models (dropout off) were chosen
+before testing and evaluated once.
+
+| Seed | WT | TC | ET | Mean |
+|---|---|---|---|---|
+| 42 | 0.903 | 0.879 | 0.850 | 0.877 |
+| 43 | 0.900 | 0.884 | 0.852 | 0.879 |
+| 44 | 0.902 | 0.867 | 0.838 | 0.869 |
+| **Average** | **0.902** | **0.877** | **0.847** | **0.875** |
+
+Test scores are higher than validation, possibly because the 30 validation
+patients are harder; this was not checked. Both come from the same BraTS
+collection, so this is not an external validation.
+
 ## Results (validation: 30 patients; 120 training patients)
 Mean Dice over WT, TC, ET. "Best" is the checkpoint chosen on these same
 30 patients, so it is slightly optimistic.
@@ -64,10 +79,6 @@ core and edema confused, and false enhancing tumour.
 - Glioma, pre-treatment, BraTS-preprocessed scans only (co-registered,
   skull-stripped, 1 mm). Not tested on healthy brains or other conditions
 - Not reviewed by a radiologist
-
-## Test set evaluation
-The 170 test patients were held out during development. The three dropout
-models (seeds 42, 43, 44) were selected before testing and evaluated once.
 
 ## Project structure
 
