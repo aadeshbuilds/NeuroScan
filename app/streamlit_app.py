@@ -139,3 +139,35 @@ st.markdown("**Across slices**")
 st.pyplot(fig)
 plt.close(fig)
 st.caption("Uncertainty helps find errors but can miss confident ones.")
+
+# ---- 3D view ----
+import plotly.graph_objects as go
+from skimage.measure import marching_cubes
+
+def surface(mask, color, opacity, name, step=2):
+    """mask (D, H, W) bool -> triangle mesh, or None if there is nothing to draw."""
+    if not mask.any():
+        return None
+    try:                                              # padding closes surfaces at the edges
+        verts, faces, _, _ = marching_cubes(np.pad(mask, 1).astype(np.float32), 0.5, step_size=step)
+    except (ValueError, RuntimeError):
+        return None
+    z, y, x = verts.T
+    i, j, k_ = faces.T
+    return go.Mesh3d(x=x, y=y, z=z, i=i, j=j, k=k_, color=color, opacity=opacity,
+                     name=name, showlegend=True, hoverinfo="name")
+
+st.markdown("**3D view**")
+source = st.radio("Show", ["Prediction", "Ground truth"], horizontal=True) if show_truth else "Prediction"
+labels = pred if source == "Prediction" else seg
+meshes = [surface(brain, "#8B98A8", 0.08, "Brain", step=3),
+          surface(labels == 2, "#4FB477", 0.25, "Edema"),
+          surface(labels == 3, "#F2C14E", 0.6, "Enhancing tumour"),
+          surface(labels == 1, "#E5533D", 1.0, "Necrotic core")]
+fig3d = go.Figure([m for m in meshes if m is not None])
+hidden = dict(visible=False)
+fig3d.update_layout(height=650, margin=dict(l=0, r=0, t=0, b=0), paper_bgcolor="#0F141A",
+                    font_color="#E6EDF3",
+                    scene=dict(xaxis=hidden, yaxis=hidden, zaxis=hidden,
+                               aspectmode="data", bgcolor="#0F141A"))
+st.plotly_chart(fig3d)
