@@ -1,5 +1,7 @@
 from pathlib import Path
+import hashlib
 import itertools
+import tempfile
 import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -12,6 +14,7 @@ import torch
 from matplotlib.colors import ListedColormap
 
 from src.evaluation.metrics import case_metrics
+from src.inference.upload import prepare
 from src.models.unet3d import UNet3D
 from src.training.trainer import get_device
 
@@ -32,10 +35,10 @@ def starts(n):
     return s if s[-1] == n - P else s + [n - P]
 
 @st.cache_data(max_entries=3, show_spinner="Segmenting...")
-def predict(case_id):
+def predict(case_id, _image=None):
     """Returns pred (D, H, W) labels and entropy (D, H, W), from one pass."""
     model, device = load_model()
-    image = np.load(ROOT / f"data/processed/{case_id}_image.npy")        # (4, D, H, W)
+    image = _image if _image is not None else np.load(ROOT / f"data/processed/{case_id}_image.npy")
     shape = image.shape[1:]
     pads = [(max(P - n, 0) // 2, max(P - n, 0) - max(P - n, 0) // 2) for n in shape]
     x = np.pad(image, [(0, 0)] + pads).astype(np.float32)
@@ -65,18 +68,46 @@ html, body, h1, h2, p, label {font-family:'IBM Plex Sans',sans-serif !important}
 </style>""", unsafe_allow_html=True)
 
 st.markdown("## NeuroScan")
-st.caption("3D U-Net glioma segmentation. Research demo on validation cases, not a medical device.")
+st.caption("3D U-Net glioma segmentation. Research demo for study, not a medical device.")
 
 idx = pd.read_csv(ROOT / "data/processed/index.csv", dtype=str)
 with st.sidebar:
-    case_id = st.selectbox("Patient", idx.loc[idx["split"] == "val", "case_id"])
+    mode = st.radio("Source", ["Validation patient", "Upload scans"])
+    files = []
+    if mode == "Validation patient":
+        case_id = st.selectbox("Patient", idx.loc[idx["split"] == "val", "case_id"])
+    else:
+        files = [st.file_uploader(f"{name} (.nii or .nii.gz)", type=["nii", "gz"]) for name in MODALITIES]
     channel = st.radio("Scan", range(4), index=3, format_func=MODALITIES.__getitem__)
     opacity = st.slider("Overlay opacity", 0.0, 1.0, 0.45)
-    show_truth = st.toggle("Compare with ground truth", value=True)
+    show_truth = mode == "Validation patient" and st.toggle("Compare with ground truth", value=True)
 
-image = np.load(ROOT / f"data/processed/{case_id}_image.npy")
-seg = np.load(ROOT / f"data/processed/{case_id}_seg.npy")
-pred, entropy = predict(case_id)
+if mode == "Validation patient":
+    image = np.load(ROOT / f"data/processed/{case_id}_image.npy")
+    seg = np.load(ROOT / f"data/processed/{case_id}_seg.npy")
+    pred, entropy = predict(case_id)
+else:
+    if not all(files):
+        st.info("Add all four scans of one patient in the sidebar. They need to be aligned, "
+                "skull-stripped and 1 mm, like BraTS data.")
+        st.stop()
+    data = [f.getvalue() for f in files]
+    case_id = "upload-" + hashlib.sha1(b"".join(data)).hexdigest()[:12]
+    try:
+        with tempfile.TemporaryDirectory() as tmp:            # deleted right after loading
+            paths = []
+            for n, blob in enumerate(data):
+                suffix = ".nii.gz" if blob[:2] == bytes([31, 139]) else ".nii"
+                paths.append(Path(tmp) / f"{n}{suffix}")
+                paths[-1].write_bytes(blob)
+            image, warnings = prepare(paths)
+    except Exception as error:
+        st.error(f"Could not read these scans: {error}")
+        st.stop()
+    for w in warnings:
+        st.warning(w)
+    seg = None
+    pred, entropy = predict(case_id, image)
 brain = (image != 0).any(0)                                   # (D, H, W)
 
 unc = float(entropy[pred > 0].mean()) if (pred > 0).any() else float("nan")
