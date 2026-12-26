@@ -57,7 +57,7 @@ st.markdown("""<style>
 html, body, h1, h2, p, label {font-family:'IBM Plex Sans',sans-serif !important}
 .block-container {padding-top:2rem; max-width:1400px}
 .bar {display:flex; flex-wrap:wrap; border-block:1px solid #2A3441; margin:.5rem 0 1rem}
-.cell {flex:1; min-width:150px; padding:.8rem 1rem; border-left:1px solid #2A3441}
+.cell {flex:1; min-width:120px; padding:.8rem 1rem; border-left:1px solid #2A3441}
 .cell:first-child {border-left:0}
 .cell span {display:block; color:#8B98A8; font-size:.85rem}
 .cell b {font-size:1.9rem; font-weight:600; font-variant-numeric:tabular-nums}
