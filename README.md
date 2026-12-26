@@ -5,6 +5,14 @@ analysis and uncertainty maps. PyTorch, BraTS 2023 pre-treatment data.
 
 **Research and learning project. Not a medical device and not for diagnosis.**
 
+![Demo: scan, prediction, ground truth and uncertainty](docs/images/demo.png)
+
+![3D view of the predicted tumour](docs/images/view3d.png)
+
+*MRI images: BraTS 2023 (syn51156910), CC BY-NC 4.0, shown with model overlays.*
+
+![Modality reliance chart](docs/images/modality_reliance.png)
+
 ## What it does
 - 3D U-Net (base 16, instance norm, ~5.6M parameters), 96^3 patches,
   sliding-window inference
