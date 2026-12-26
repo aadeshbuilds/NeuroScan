@@ -69,6 +69,8 @@ core and edema confused, and false enhancing tumour.
 The 170 test patients were held out during development. The three dropout
 models (seeds 42, 43, 44) were selected before testing and evaluated once.
 
+## Project structure
+
 ## Run it
     python3.12 -m venv .venv && source .venv/bin/activate
     pip install -r requirements.txt
