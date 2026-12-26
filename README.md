@@ -65,10 +65,9 @@ core and edema confused, and false enhancing tumour.
   skull-stripped, 1 mm). Not tested on healthy brains or other conditions
 - Not reviewed by a radiologist
 
-## Final test plan (fixed before looking at any test result)
-Evaluate the three dropout 0.2 models (seeds 42, 43, 44; `best.pt`, dropout
-off) once, on scan 000 of all 170 test patients. Report each seed and the
-mean. No changes to the models afterwards.
+## Test set evaluation
+The 170 test patients were held out during development. The three dropout
+models (seeds 42, 43, 44) were selected before testing and evaluated once.
 
 ## Run it
     python3.12 -m venv .venv && source .venv/bin/activate
