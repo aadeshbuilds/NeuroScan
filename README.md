@@ -71,6 +71,22 @@ models (seeds 42, 43, 44) were selected before testing and evaluated once.
 
 ## Project structure
 
+    NeuroScan/
+    ├── app/            Streamlit demo
+    ├── configs/        training settings, one YAML per experiment
+    ├── data/splits/    patient-level train, val and test lists (no scans)
+    ├── docs/           data citations and README images
+    ├── experiments/    logs, configs and notes for the runs
+    ├── reports/        results tables
+    ├── scripts/        data prep, training, analysis and evaluation
+    ├── src/
+    │   ├── data/         loading, preprocessing, splits, patches
+    │   ├── models/       2D and 3D U-Net
+    │   ├── training/     losses and training loops
+    │   ├── evaluation/   Dice metrics, sliding-window inference
+    │   └── inference/    preparing uploaded scans
+    └── tests/          pytest unit tests
+
 ## Run it
     python3.12 -m venv .venv && source .venv/bin/activate
     pip install -r requirements.txt
