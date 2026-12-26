@@ -80,6 +80,18 @@ core and edema confused, and false enhancing tumour.
   skull-stripped, 1 mm). Not tested on healthy brains or other conditions
 - Not reviewed by a radiologist
 
+## Planned for v2
+Not built yet. The main question: can segmentation still work when an MRI
+sequence is missing?
+
+- Train with random sequences blanked, and compare with the v1 reliance table
+- Train on all 793 training patients instead of 120
+- Compare against nnU-Net as a standard strong baseline
+- Later: raw DICOM input and testing on data from another source
+
+The v1 test scores are now known, so v2 choices will be made on validation
+only, and any reuse of the v1 test patients will be stated.
+
 ## Project structure
 
     NeuroScan/
