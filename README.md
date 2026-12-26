@@ -1,0 +1,81 @@
+# NeuroScan
+
+3D brain tumour (glioma) segmentation from four MRI sequences, with error
+analysis and uncertainty maps. PyTorch, BraTS 2023 pre-treatment data.
+
+**Research and learning project. Not a medical device and not for diagnosis.**
+
+## What it does
+- 3D U-Net (base 16, instance norm, ~5.6M parameters), 96^3 patches,
+  sliding-window inference
+- Regions scored: whole tumour (WT), tumour core (TC), enhancing tumour (ET)
+- Streamlit demo: slice viewer, uncertainty map, 3D view, NIfTI upload
+
+## Results (validation: 30 patients; 120 training patients)
+Mean Dice over WT, TC, ET. "Best" is the checkpoint chosen on these same
+30 patients, so it is slightly optimistic.
+
+| Model | Seeds | Best | Step 10,000 |
+|---|---|---|---|
+| 2D U-Net baseline (15 epochs) | 1 | 0.817 | - |
+| 3D, Dice + cross-entropy | 3 | 0.826 | 0.823 |
+| 3D, cross-entropy only | 3 | 0.832 | 0.825 |
+| 3D, Dice only | 3 | 0.825 | 0.820 |
+| 3D, Dice + CE, dropout 0.2 | 3 | 0.833 | 0.833 |
+
+### Things that did not help
+- **Loss choice:** no clear winner.
+- **Random flips** (1 seed): 0.818, no measurable gain.
+- **MC Dropout** (10 passes): error AUROC 0.806, the same as one normal pass.
+
+### Which scans the model relies on
+One sequence blanked at test time, no retraining (3-seed average).
+
+| Blanked | WT | TC | ET |
+|---|---|---|---|
+| none | 0.879 | 0.831 | 0.766 |
+| T1 | 0.777 | 0.634 | 0.563 |
+| T1 contrast | 0.847 | 0.272 | 0.049 |
+| T2 | 0.859 | 0.797 | 0.749 |
+| FLAIR | 0.285 | 0.212 | 0.115 |
+
+This shows reliance, not what a model trained without a scan could reach.
+
+### Uncertainty
+Softmax entropy from a single pass (one seed): error AUROC 0.806;
+patient-level uncertainty vs Dice, rank correlation -0.82.
+It fails on some cases: one patient is confidently wrong (AUROC 0.29).
+
+### Failure cases seen
+Bright white matter predicted as edema, a large cystic core mostly missed,
+core and edema confused, and false enhancing tumour.
+
+## Limitations
+- Trained on 120 of 793 available training patients
+- Small validation set; single-run differences under ~0.03 mean little
+- Glioma, pre-treatment, BraTS-preprocessed scans only (co-registered,
+  skull-stripped, 1 mm). Not tested on healthy brains or other conditions
+- Not reviewed by a radiologist
+
+## Final test plan (fixed before looking at any test result)
+Evaluate the three dropout 0.2 models (seeds 42, 43, 44; `best.pt`, dropout
+off) once, on scan 000 of all 170 test patients. Report each seed and the
+mean. No changes to the models afterwards.
+
+## Run it
+    python3.12 -m venv .venv && source .venv/bin/activate
+    pip install -r requirements.txt
+    # get the data from Synapse (syn51156910) under its terms, into data/raw/
+    python scripts/make_dev_subset.py
+    python scripts/preprocess_dev.py
+    python scripts/train_3d.py --config configs/training3d_dropout.yaml \
+        --name dropout_seed42 --cache --amp      # --amp needs a CUDA GPU
+    streamlit run app/streamlit_app.py
+
+Model weights are not in the repository. All results: `reports/results.csv`.
+
+## Data and licence
+BraTS 2023 data is CC BY-NC 4.0 (non-commercial, with attribution), and models
+trained on it are treated the same way. Data used in this publication were
+obtained as part of the Brain Tumor Segmentation (BraTS) Challenge project
+through Synapse ID (syn51156910). Citations: `docs/data_citations.md`.
